@@ -1,0 +1,20 @@
+RC Drift Lab
+Copyright (c) 2026 Shaun Field, d/b/a Stranger Kreations. All rights reserved.
+
+This is NOT open source software. The files in this repository and on
+rcdriftlab.github.io are published only so the game can be played in a web
+browser. Being able to see them does not give anyone permission to use them.
+
+No permission is granted to copy, modify, reuse, port, distribute, publish,
+sell, or create derivative works from any part of this game, in whole or in
+part, without written permission from the copyright holder. That includes the
+code, the car physics and handling model, tuning values, scoring/judging code,
+3D models, textures, sounds, music, text and artwork.
+
+Playing the game at rcdriftlab.github.io is free and always welcome.
+
+Third-party material keeps its own license:
+- three.js (MIT license), loaded from a CDN.
+- Floor/wall textures and skies from Poly Haven (CC0).
+
+Contact: Stranger Kreations, Las Vegas NV (strangerkreations on Instagram).
