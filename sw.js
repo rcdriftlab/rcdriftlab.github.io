@@ -1,6 +1,6 @@
 // RC Drift Lab service worker: lets Android/desktop install it as an app and keeps it playable offline (solo).
 // Page itself: network first, so updates always land. Car bodies, textures and the 3D engine: cached for speed.
-const CACHE = 'rcdl-v238';
+const CACHE = 'rcdl-v242';
 const CDN = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//;
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'manifest.webmanifest', 'icon-192.png']).catch(() => {}))); });
 const ACACHE = 'rcdl-assets';   // v212: car bodies + props, kept across updates (their URLs carry a content fingerprint ?h=, so a changed file is a new URL)
