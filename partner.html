@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png">
 <!-- lane sponsors (Dec 3 2026): a partner's private page. The link they get (partner.html#k=…) IS their login; only its hash is stored.
      No trackers, no outside scripts except the same Supabase client the game already loads. Nothing here goes live in the game until
-     Shaun or a moderator taps Approve. Dollar amounts appear only here, never in the game. -->
+     A moderator taps Approve. Dollar amounts appear only here, never in the game. -->
 <style>
 :root{--bg:#0d0f14;--card:#151821;--ln:rgba(255,255,255,.1);--tx:#eef1f6;--mut:#9aa3b2;--ac:#ff6a1f;--ok:#5dff9c;--warn:#ffd36a;--bad:#ff6b6b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -179,14 +179,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 4px;bord
   async function trackView() { const box = $('trackCards'); const r = await rpc('partner_track', { p_key: key }); const T = r.data || []; box.innerHTML = '';
     for (const t of T) { const c = document.createElement('div'); c.className = 'card'; const nm = TNAME[t.track] || t.track;
       const pend = (t.layouts || []).find(l => l.status === 'pending'), live = (t.layouts || []).find(l => l.status === 'live');
-      const st = { pending: '<span class="pill p-warn">Waiting for Shaun\'s test drive</span>', live: '<span class="pill p-ok">Live now</span>', retired: '<span class="pill">Old layout (kept)</span>', rejected: '<span class="pill p-bad">Not accepted</span>', withdrawn: '<span class="pill">Withdrawn</span>' };
+      const st = { pending: '<span class="pill p-warn">Waiting for a test drive</span>', live: '<span class="pill p-ok">Live now</span>', retired: '<span class="pill">Old layout (kept)</span>', rejected: '<span class="pill p-bad">Not accepted</span>', withdrawn: '<span class="pill">Withdrawn</span>' };
       c.innerHTML = '<h2>' + esc(nm) + '</h2>'
         + '<div class="grid"><div class="stat"><b>' + esc(t.laps_30d) + '</b><span>laps driven here, last 30 days</span></div><div class="stat"><b>' + esc(t.drivers_30d) + '</b><span>drivers here, last 30 days</span></div><div class="stat"><b>' + esc(t.laps_all) + '</b><span>laps on the current board</span></div></div>'
-        + '<h2 style="margin-top:16px">Layout</h2><p class="note">' + (live ? 'Live: layout ' + esc(live.ver) + (live.name ? ' "' + esc(live.name) + '"' : '') + '. ' : 'Live: the layout we built. ') + 'One layout change a month. You draw it in your real room, test-drive it yourself, then send it. Shaun drives every layout before it goes live, and a new layout starts a fresh board (old boards are kept).</p>'
+        + '<h2 style="margin-top:16px">Layout</h2><p class="note">' + (live ? 'Live: layout ' + esc(live.ver) + (live.name ? ' "' + esc(live.name) + '"' : '') + '. ' : 'Live: the layout we built. ') + 'One layout change a month. You draw it in your real room, test-drive it yourself, then send it. We test-drive every layout before it goes live, and a new layout starts a fresh board (old boards are kept).</p>'
         + '<div class="row"><a class="btn go" href="' + esc(location.pathname.replace(/[^/]*$/, '') + '?own=' + encodeURIComponent(t.track) + '#pk=' + key) + '" target="_blank" rel="noopener">🛠 Open the layout editor</a>' + (pend ? '<button data-wd="' + esc(pend.id) + '">Withdraw the waiting layout</button>' : '') + '</div>'
         + ((t.layouts || []).length ? '<table style="margin-top:10px">' + t.layouts.map(l => '<tr><td>' + esc(new Date(l.at).toLocaleDateString()) + ' ' + esc(l.name || '') + (l.reason ? '<div class="note">' + esc(l.reason) + '</div>' : '') + '</td><td>' + (st[l.status] || esc(l.status)) + '</td></tr>').join('') + '</table>' : '')
         + '<h2 style="margin-top:16px">Board</h2>' + ((t.top || []).length ? '<table>' + t.top.slice(0, 15).map((x, i) => '<tr><td>#' + (i + 1) + ' ' + esc(x.driver) + ' <span class="note">' + esc(fmtMs(x.ms)) + '</span></td><td>' + esc(Number(x.pts).toLocaleString()) + ' <button class="fl" data-d="' + esc(x.driver) + '" style="padding:3px 8px;font-size:12px;margin-left:6px">Flag</button></td></tr>').join('') + '</table>' : '<p class="note">No laps on this board yet.</p>')
-        + '<p class="note">See a lap that looks wrong? Flag it with a reason. Shaun or a moderator checks it; owners can\'t remove laps themselves.</p>'
+        + '<p class="note">See a lap that looks wrong? Flag it with a reason. A moderator checks it; owners can\'t remove laps themselves.</p>'
         + '<div class="fbox" style="display:none"><label>Why does this lap look wrong?</label><input class="fr" maxlength="300" placeholder="e.g. impossible score, cut the track"><div class="row" style="margin-top:8px"><button class="go fs">Send flag</button><button class="fc">Cancel</button></div></div><div class="msg"></div>'
         + ((t.flags || []).length ? '<table style="margin-top:8px">' + t.flags.map(f => '<tr><td>' + esc(f.driver) + ': ' + esc(f.reason) + '</td><td>' + esc(f.status === 'open' ? 'being checked' : f.status === 'hidden' ? 'taken off the board' : 'kept') + '</td></tr>').join('') + '</table>' : '');
       box.appendChild(c); let who = '';
