@@ -6,7 +6,7 @@
 //   textures: kept across releases in TCACHE, stamped with the release that fetched them. Same release = straight from the cache.
 //             New release = asked from the network first (a cheap 304 when unchanged), the cached copy only if offline.
 //   page: network first, per path (live / and /beta/ each keep their own offline copy)
-const CACHE = 'rcdl-v268';
+const CACHE = 'rcdl-v269';
 const VER = CACHE.slice(5);
 const CDN = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//;
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'manifest.webmanifest', 'icon-192.png']).catch(() => {}))); });
