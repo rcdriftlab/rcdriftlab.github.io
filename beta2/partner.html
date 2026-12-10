@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>RC Drift Lab · Partner page</title>
+<link rel="icon" href="favicon.png">
+<!-- lane sponsors (Dec 3 2026): a partner's private page. The link they get (partner.html#k=…) IS their login; only its hash is stored.
+     No trackers, no outside scripts except the same Supabase client the game already loads. Nothing here goes live in the game until
+     A moderator taps Approve. Dollar amounts appear only here, never in the game. -->
+<style>
+:root{--bg:#0d0f14;--card:#151821;--ln:rgba(255,255,255,.1);--tx:#eef1f6;--mut:#9aa3b2;--ac:#ff6a1f;--ok:#5dff9c;--warn:#ffd36a;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ac);margin:0 0 10px}
+.sub{color:var(--mut);margin:0 0 18px}.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:16px;margin:14px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:rgba(255,255,255,.04);border-radius:10px;padding:10px}.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.stat span{font-size:12px;color:var(--mut)}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}input,textarea,select{width:100%;background:#1c1f26;color:var(--tx);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:9px 10px;font:inherit}
+textarea{min-height:58px;resize:vertical}button,.btn{display:inline-block;font:700 14px system-ui,sans-serif;padding:10px 16px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;text-decoration:none}
+button.go,.btn.go{background:var(--ac);border-color:var(--ac);color:#141008}button:disabled{opacity:.5;cursor:default}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}.p-ok{background:rgba(93,255,156,.15);color:var(--ok)}.p-warn{background:rgba(255,211,106,.15);color:var(--warn)}.p-bad{background:rgba(255,107,107,.15);color:var(--bad)}
+.prev{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-top:10px}.prev canvas{background:repeating-conic-gradient(#2a2d35 0% 25%,#1f2229 0% 50%) 50%/16px 16px;border-radius:8px;border:1px solid var(--ln)}
+.note{font-size:13px;color:var(--mut)}.msg{padding:10px 12px;border-radius:8px;margin:10px 0;display:none}.msg.on{display:block}.msg.ok{background:rgba(93,255,156,.12);color:var(--ok)}.msg.bad{background:rgba(255,107,107,.12);color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 4px;border-bottom:1px solid var(--ln)}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.kind{border:1px solid var(--ln);border-radius:10px;padding:12px;margin:10px 0}.kind h3{margin:0 0 2px;font-size:15px}.kind .use{font-size:12.5px;color:var(--mut);margin:0 0 6px}
+.kind canvas{max-width:100%;height:auto}.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:9px;background:rgba(255,106,31,.15);color:var(--ac);margin-left:6px;vertical-align:2px}
+.hist td:last-child{text-align:left}.hist td{font-size:13px}.seg{display:inline-flex;border:1px solid rgba(255,255,255,.2);border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0;padding:6px 10px;font-weight:600;font-size:12.5px}.seg button.on{background:var(--ac);color:#141008}
+@media (max-width:520px){h1{font-size:19px}.stat b{font-size:20px}}
+</style>
+</head>
+<body>
+<main>
+  <h2>RC Drift Lab · partner page</h2>
+  <div id="gate" class="card" style="display:none"><b>This link doesn't work.</b><p class="note">Ask RC Drift Lab for a new partner link. Links are private: whoever has the link can send updates for your brand.</p></div>
+  <div id="app" style="display:none">
+    <h1 id="nm"></h1><p class="sub" id="st"></p>
+    <div class="card"><h2>Your status</h2><div id="status"></div></div>
+    <div class="card"><h2>Your numbers</h2>
+      <div class="row" style="margin-bottom:10px"><input type="month" id="mon" style="max-width:180px"><button id="monGo">Show</button></div>
+      <div class="grid" id="stats"></div><div id="statsMore" style="margin-top:12px"></div>
+      <p class="note">Unique players per day, counted by the game itself (no outside trackers). "Saw it" = your logo or banner was on their screen. "Tapped" = they opened your link (after a "you're leaving the game" check).</p></div>
+    <div class="card" id="refCard" style="display:none"><h2>Referral units</h2>
+      <p class="note">Enter how many units sold through your RC Drift Lab code or link. Product price only: never shipping or tax. You can fix last month's number until the 10th.</p>
+      <div class="row"><select id="uMon" style="max-width:200px"></select><input id="uN" type="number" min="0" max="100000" style="max-width:140px" placeholder="Units"><button class="go" id="uGo">Save</button></div>
+      <div id="uOut" style="margin-top:10px"></div><div class="msg" id="uMsg"></div></div>
+    <div class="card"><h2>Update your brand</h2>
+      <p class="note">Changes go to RC Drift Lab for a quick check before they show in the game (usually within a day). Art must be kid-safe: no alcohol, vape, tobacco, gambling, weapons, adult or political content.</p>
+      <label>Name in the game</label><input id="fName" maxlength="40">
+      <label>Website (https://…)</label><input id="fUrl" maxlength="250" placeholder="https://">
+      <label>Player promo code (optional, letters/numbers, shown on your brand card)</label><input id="fCode" maxlength="24">
+      <label>One-line blurb, English (140 characters)</label><textarea id="fEn" maxlength="140"></textarea>
+      <details><summary class="note" style="cursor:pointer;margin-top:8px">Optional: blurb in Japanese, Spanish, Portuguese (we translate it if you leave these empty)</summary>
+        <label>日本語</label><textarea id="fJa" maxlength="140"></textarea><label>Español</label><textarea id="fEs" maxlength="140"></textarea><label>Português</label><textarea id="fPt" maxlength="140"></textarea></details>
+      <div class="row" style="margin-top:6px"><div style="flex:1"><label>Background colour</label><input id="fBg" type="color" value="#141416" style="height:42px;padding:3px"></div><div style="flex:1"><label>Text colour</label><input id="fFg" type="color" value="#ffffff" style="height:42px;padding:3px"></div></div>
+      <h2 style="margin-top:18px">Your art</h2>
+      <p class="note">Pick any photo or file. We size it to the exact size the game uses and show you here how it fits. Pick only the ones you want to change. "Template" downloads a blank at the right size with the safe area marked, for your designer.</p>
+      <div id="kinds"></div>
+      <details id="moreKinds" style="display:none"><summary class="note" style="cursor:pointer">Other sizes (only used if you add those spots later)</summary><div id="kinds2"></div></details>
+      <div class="row" style="margin-top:14px"><button class="go" id="send">Send for approval</button></div><div class="msg" id="sMsg"></div></div>
+    <div class="card" id="histCard" style="display:none"><h2>What you sent</h2><table class="hist" id="hist"></table></div>
+    <div class="card" id="livCard" style="display:none"><h2>Your brand livery</h2><p class="note" id="livTx"></p></div>
+    <div id="trackCards"></div>
+    <div class="card" id="buildCard"><h2>Your shop or track in the game</h2>
+      <p class="note">Real tracks and shops aren't a self-serve upload. We build them from an in-person visit, or from a full photo set (every wall, the floor, the layout, signs and lighting; we send you a shot list). Message us below to start.</p></div>
+    <div class="card"><h2>Help</h2><div id="help"></div>
+      <p class="note">This page is your partner account. The link is your login, so keep it private and bookmark it. Lost it, or think someone else has it? Message us and we'll make you a new one (the old one stops working).</p>
+      <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="remember" style="width:auto"> Remember me on this device</label></div>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script>
+(() => {
+  const URL_ = 'https://syobtlylpecfuvoqgmbb.supabase.co', KEY_ = 'sb_publishable_BqRtYvhwQFj9xqsXqVh1NA_INoyxub2';
+  // GitHub Pages doesn't allow commercial transactions: no pay links or dollar amounts while this page is on *.github.io (packages.md 7c: move to a business-OK host + own domain before taking money)
+  const PAY_OK = !/(^|\.)github\.io$/i.test(location.hostname);
+  const $ = s => document.getElementById(s), esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // the key comes in the #fragment (never sent to any server in a request line), then moves to sessionStorage and off the address bar
+  let key = ''; { const m = /[#&]k=([A-Za-z0-9]{32,64})/.exec(location.hash); if (m) { key = m[1]; try { sessionStorage.setItem('rcdl_pk', key); } catch (e) { } history.replaceState(null, '', location.pathname); } else { try { key = sessionStorage.getItem('rcdl_pk') || localStorage.getItem('rcdl_pk') || ''; } catch (e) { } } }
+  // "remember me": keeps the key on this device only (localStorage). Off = gone when the tab closes.
+  try { $('remember').checked = !!localStorage.getItem('rcdl_pk'); } catch (e) { }
+  $('remember').onchange = () => { try { if ($('remember').checked && key) localStorage.setItem('rcdl_pk', key); else localStorage.removeItem('rcdl_pk'); } catch (e) { } };
+  let sb = null; try { sb = supabase.createClient(URL_, KEY_, { auth: { persistSession: false, autoRefreshToken: false } }); } catch (e) { }
+  const rpc = async (fn, a) => { if (!sb) return { err: 'offline' }; try { const { data, error } = await sb.rpc(fn, a); return error ? { err: error.message || String(error) } : { data }; } catch (e) { return { err: 'network' }; } };
+  const today = new Date(), ym = d => d.toISOString().slice(0, 7), money = n => '$' + (Math.round(n * 100) / 100).toFixed(2);
+  let ME = null, art = {};
+  // preset art sizes (the server sends the same list; this is the fallback). fit: contain = whole image, letterboxed / cover = fills, crops edges
+  const KINDS = { logo: [512, 512], banner: [1024, 256], billboard: [1024, 512], poster: [768, 1024], watermark: [512, 128] };
+  const KINFO = {
+    logo: { name: 'Logo', fit: 'contain', use: 'Brand card, Sponsors page, menu strip, Lab Shop shelf tags', tip: 'Square. A transparent PNG or SVG of just your logo works best.' },
+    banner: { name: 'Trackside banner', fit: 'cover', use: 'Trackside boards along the track, Lab Shop rack sign', tip: 'Wide 4:1. Seen from a moving car: big logo, at most 4 or 5 words, high contrast. Keep it inside the dashed box.' },
+    billboard: { name: 'Premium billboard', fit: 'cover', use: 'The big premium billboard on every official track, Lab Shop end-cap', tip: '2:1. Your logo plus one short line. Nothing important near the edges.' },
+    poster: { name: 'Storefront window', fit: 'cover', use: 'Your window poster on the Lab Shop storefront', tip: 'Tall 3:4, like a shop-window poster. A product photo with your logo works great.' },
+    watermark: { name: 'Clip watermark', fit: 'contain', use: 'Small corner mark on clips players save', tip: 'Wide, transparent PNG, white or light logo. It sits small in a corner over gameplay.' } };
+  const NEED = S => { const k = ['logo']; if (S.p1 || S.p8 === 'rack') k.push('banner'); if (S.p1 === 'premium' || S.p8 === 'endcap') k.push('billboard'); if (S.p8 === 'storefront') k.push('poster'); if (S.p5) k.push('watermark'); return k; };
+  let kindsBuilt = false;
+  function buildKinds() { if (kindsBuilt || !ME) return; kindsBuilt = true; const K = ME.kinds || KINDS, need = NEED(ME.sponsor), cur = ME.sponsor.art || {};
+    for (const k of Object.keys(K)) { if (!KINFO[k]) continue; const [W, H] = K[k], I = KINFO[k], box = document.createElement('div'); box.className = 'kind'; box.dataset.fit = I.fit;
+      const sc = Math.min(1, 300 / W, 220 / H);
+      box.innerHTML = '<h3>' + esc(I.name) + ' <span class="note">' + W + ' × ' + H + '</span>' + (cur[k] ? '<span class="tag">in the game now</span>' : '') + '</h3><p class="use">Used for: ' + esc(I.use) + '</p><p class="note" style="margin:0 0 8px">' + esc(I.tip) + '</p>'
+        + '<div class="row"><input type="file" accept="image/png,image/webp,image/jpeg,image/svg+xml" style="flex:1;min-width:200px"><span class="seg"><button data-f="contain">Whole image</button><button data-f="cover">Fill + crop</button></span><button class="tpl">Template</button></div>'
+        + '<div class="prev"><canvas width="' + W + '" height="' + H + '" style="width:' + Math.round(W * sc) + 'px"></canvas></div><div class="note sz"></div>';
+      const cv = box.querySelector('canvas'), inp = box.querySelector('input'), segs = box.querySelectorAll('.seg button'), sz = box.querySelector('.sz'); let file = null;
+      const mark = () => segs.forEach(b => b.classList.toggle('on', b.dataset.f === box.dataset.fit));
+      const run = async () => { if (!file) { guide(cv, k); return; } try { await fit(file, cv, box.dataset.fit === 'cover'); guide(cv, k, true); const enc = encode(cv, k); art[k] = enc; if (!enc) { show('sMsg', false, I.name + ' is too detailed to fit in 200 KB. Try a simpler image.'); sz.textContent = ''; } else sz.textContent = 'Ready: ' + Math.round(enc.length * 0.75 / 1024) + ' KB. Sent when you tap Send for approval.'; } catch (x) { art[k] = null; show('sMsg', false, x.message); } };
+      segs.forEach(b => b.onclick = () => { box.dataset.fit = b.dataset.f; mark(); run(); }); mark();
+      inp.onchange = e => { file = e.target.files[0] || null; if (!file) { art[k] = null; sz.textContent = ''; } run(); };
+      box.querySelector('.tpl').onclick = () => template(k, W, H);
+      box._reset = () => { file = null; inp.value = ''; art[k] = null; sz.textContent = ''; guide(cv, k); };
+      guide(cv, k); if (cur[k]) { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { if (!file) { const g = cv.getContext('2d'); g.clearRect(0, 0, W, H); g.drawImage(im, 0, 0, W, H); } }; try { im.src = sb.storage.from('sponsor-art').getPublicUrl(cur[k]).data.publicUrl; } catch (e) { } }
+      (need.includes(k) ? $('kinds') : $('kinds2')).appendChild(box); if (!need.includes(k)) $('moreKinds').style.display = 'block'; } }
+  // dashed safe-area box (art near the edges can get cut by the frame / angle in the game)
+  const SAFE = { logo: .08, banner: .06, billboard: .07, poster: .07, watermark: .04 };
+  function guide(cv, k, over) { const g = cv.getContext('2d'), W = cv.width, H = cv.height, m = Math.round(Math.min(W, H) * (SAFE[k] || .06)); if (!over) { g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.35)'; g.font = '600 ' + Math.round(H / 9) + 'px system-ui'; g.textAlign = 'center'; g.fillText(W + ' × ' + H, W / 2, H / 2 + H / 30); }
+    if (!over) { g.save(); g.setLineDash([Math.max(6, W / 60), Math.max(4, W / 90)]); g.lineWidth = Math.max(2, W / 400); g.strokeStyle = 'rgba(255,106,31,.8)'; g.strokeRect(m, m, W - 2 * m, H - 2 * m); g.restore(); } }
+  function template(k, W, H) { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); const m = Math.round(Math.min(W, H) * (SAFE[k] || .06));
+    g.setLineDash([12, 8]); g.lineWidth = 3; g.strokeStyle = '#ff6a1f'; g.strokeRect(m, m, W - 2 * m, H - 2 * m); g.setLineDash([]); g.fillStyle = '#888'; g.font = '600 ' + Math.round(H / 12) + 'px sans-serif'; g.textAlign = 'center';
+    g.fillText('RC Drift Lab · ' + KINFO[k].name + ' · ' + W + ' x ' + H, W / 2, H / 2); g.font = Math.round(H / 20) + 'px sans-serif'; g.fillText('Keep logos and text inside the orange box', W / 2, H / 2 + H / 10);
+    const a = document.createElement('a'); a.download = 'rcdriftlab_' + k + '_' + W + 'x' + H + '.png'; a.href = c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); }
+  const show = (id, ok, t) => { const m = $(id); m.className = 'msg on ' + (ok ? 'ok' : 'bad'); m.textContent = t; };
+
+  async function load(month) {
+    if (!key) { $('gate').style.display = 'block'; return; }
+    const r = await rpc('partner_me', { p_key: key, p_month: (month || ym(today)) + '-01' });
+    if (r.err || !r.data) { $('gate').style.display = 'block'; $('app').style.display = 'none'; return; }
+    ME = r.data; const S = ME.sponsor; $('gate').style.display = 'none'; $('app').style.display = 'block';
+    $('nm').textContent = S.name; $('st').textContent = ({ title: 'Title partner', aisle: 'Aisle partner', shelf: 'Shelf partner', referral: 'Referral partner', livery: 'Brand livery partner', track: 'Track owner' }[S.tier] || 'Partner') + ' · partner since ' + S.signed;
+    // status
+    const pt = ME.paid_through, left = pt ? Math.round((new Date(pt + 'T00:00:00') - new Date(ym(today) + today.toISOString().slice(7, 10) + 'T00:00:00')) / 864e5) : null;
+    let pill = '<span class="pill p-ok">Live in the game</span>', line = pt ? 'Paid through <b>' + esc(pt) + '</b>' + (left >= 0 ? ' (' + left + ' days)' : '') + '.' : '';
+    if (ME.paused) { pill = '<span class="pill p-warn">Paused</span>'; line += ' Paused by RC Drift Lab. Message us to turn it back on.'; }
+    else if (!ME.active) { pill = '<span class="pill p-bad">Paused: payment due</span>'; line += ' Your spots went back to our own art 7 days after this date. Renew with RC Drift Lab to come back; if your spot is still free, it is yours again.'; }
+    else if (left != null && left < 0) { pill = '<span class="pill p-warn">Grace period</span>'; line += ' You drop out of the game in ' + (7 + left) + ' days unless you renew.'; }
+    else if (left != null && left <= 7) { pill = '<span class="pill p-warn">Renew soon</span>'; }
+    const slots = [S.p1 && (S.p1 === 'premium' ? 'Premium trackside banner on every official track' : 'Trackside banner rotation on official tracks'), S.p5 && 'Your mark on saved clips', S.p7 && 'Brand-tuned starter car', S.p8 && 'Lab Shop ' + ({ storefront: 'storefront', endcap: 'aisle end-cap', rack: 'rack bay' }[S.p8] || S.p8) + (S.p8_n ? ' #' + S.p8_n : ''), S.p10 && 'Brand livery in the Garage', (S.track_ids || []).length && 'Your track in the game, your store link, layout editor', 'Sponsors page + brand card'].filter(Boolean);
+    $('status').innerHTML = pill + '<p>' + line + '</p><p class="note">Your spots: ' + slots.map(esc).join(' · ') + '</p>'
+      + (ME.renew_url && PAY_OK ? '<a class="btn go" href="' + esc(ME.renew_url) + '" target="_blank" rel="noopener">Renew / pay</a>' : '')
+      + (ME.pending ? '<p class="note">⏳ ' + ME.pending + ' update' + (ME.pending > 1 ? 's' : '') + ' waiting for approval.</p>' : '')
+      + (ME.last_reject ? '<p class="note">Last update not approved: ' + esc(ME.last_reject) + '</p>' : '');
+    // stats
+    const T = ME.stats || {}; $('mon').value = (T.month || ym(today)).slice(0, 7);
+    const st = [[T.seen, 'players saw your brand'], [T.seen_signed, 'of them signed in'], [T.clicks, 'tapped through to you'], [T.p1_share != null ? Math.round(T.p1_share * 100) + '%' : '–', 'your share of trackside spots right now']].concat(T.p5_share != null ? [[Math.round(T.p5_share * 100) + '%', 'your share of saved-clip watermarks']] : []).concat([[T.game_drivers_30d, 'players in the game, last 30 days']]).concat(S.p5 ? [[T.clips, 'clips saved with your mark']] : []);
+    $('stats').innerHTML = st.map(([v, l]) => '<div class="stat"><b>' + esc(v == null ? 0 : v) + '</b><span>' + esc(l) + '</span></div>').join('');
+    const names = { P1: 'Trackside banners', P2: 'Sponsors page', P2s: 'Menu logo strip', P3: 'Brand card', P4: '"Works with" line', P5: 'Clip watermark', P8: 'Lab Shop', P10: 'Brand livery' };
+    const tbl = (o, h) => Object.keys(o || {}).length ? '<table><tr><td colspan="2"><b>' + h + '</b></td></tr>' + Object.entries(o).map(([k, v]) => '<tr><td>' + esc(names[k] || k) + '</td><td>' + esc(v) + '</td></tr>').join('') + '</table>' : '';
+    $('statsMore').innerHTML = tbl(T.by_slot, 'Seen, by spot') + tbl(T.clicks_by_slot, 'Tapped, by spot') + tbl(T.by_track, 'Seen, by track');
+    // referral
+    if (ME.ref_per_unit != null) { $('refCard').style.display = 'block'; const sel = $('uMon'); sel.innerHTML = '';
+      const ms = [ym(today)]; if (today.getUTCDate() <= 10) { const d = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 1, 1)); ms.push(ym(d)); }
+      for (const m of ms) { const o = document.createElement('option'); o.value = m; o.textContent = m; sel.appendChild(o); }
+      const U = ME.units || {}; const rows = Object.keys(U).sort().reverse().slice(0, 12);
+      $('uOut').innerHTML = !PAY_OK ? (rows.length ? '<table>' + rows.map(m => '<tr><td>' + esc(m) + '</td><td>' + esc(U[m].units) + ' units</td></tr>').join('') + '</table>' : '') + '<p class="note">Billing is handled directly with RC Drift Lab, not on this page.</p>'
+        : rows.length ? '<table>' + rows.map(m => '<tr><td>' + esc(m) + ': ' + esc(U[m].units) + ' units × ' + money(U[m].per_unit) + '</td><td>' + money(U[m].units * U[m].per_unit) + '</td></tr>').join('') + '</table><p class="note">Pay by the 10th of the next month' + (ME.renew_url ? ' with the Renew / pay button above' : '') + '.</p>' : '<p class="note">' + money(ME.ref_per_unit) + ' per unit sold through the game, product price only.</p>'; }
+    // form defaults
+    if (!$('fName').dataset.set) { $('fName').dataset.set = 1; $('fName').value = S.name || ''; $('fUrl').value = S.url || ''; $('fCode').value = S.code || ''; const b = S.blurb || {}; $('fEn').value = b.en || ''; $('fJa').value = b.ja || ''; $('fEs').value = b.es || ''; $('fPt').value = b.pt || '';
+      if (/^#[0-9a-f]{6}$/i.test((S.colors || [])[0])) $('fBg').value = S.colors[0]; if (/^#[0-9a-f]{6}$/i.test((S.colors || [])[1])) $('fFg').value = S.colors[1]; }
+    buildKinds();
+    if (S.kind === 'track') { $('buildCard').style.display = 'none'; trackView(); }
+    // what they sent + what happened to it
+    const H = ME.history || [], lbl = { name: 'name', url: 'website', code: 'promo code', blurb: 'blurb', colors: 'colours' };
+    $('histCard').style.display = H.length ? 'block' : 'none';
+    $('hist').innerHTML = H.map(x => '<tr><td>' + esc(new Date(x.at).toLocaleDateString()) + '</td><td>' + esc((x.fields || []).map(f => lbl[f] || f).concat((x.art || []).map(a => (KINFO[a] || { name: a }).name.toLowerCase())).join(', ') || '–') + '</td><td>'
+      + (x.status === 'approved' ? '<span class="pill p-ok">In the game</span>' : x.status === 'rejected' ? '<span class="pill p-bad">Not approved</span>' + (x.reason ? '<div class="note">' + esc(x.reason) + '</div>' : '') : '<span class="pill p-warn">Waiting</span>') + '</td></tr>').join('');
+    // livery (P10): we build wraps ourselves from their files
+    $('livCard').style.display = S.p10 ? 'block' : 'none';
+    if (S.p10) $('livTx').textContent = 'Your wrap is in the Garage ' + ({ open: 'for anyone to pick', challenge: 'as an unlock players earn' + (S.p10_rule ? ' (' + Object.entries(S.p10_rule).map(([k, v]) => k + ' ' + v).join(', ') + ')' : ''), prize: 'as a comp prize' }[S.p10] || '') + '. It is only ever on a car when a player picks it. We build wraps by hand: send vector logo files (SVG, AI or PDF) and your colours through Help below, and we send you a preview before it goes live. Players who already earned it keep it if the deal ends.';
+    // help / contact
+    const C = ME.contact || {}, ln = [];
+    if (C.discord) ln.push('<a class="btn" href="' + esc(C.discord) + '" target="_blank" rel="noopener">💬 Discord</a>');
+    if (C.instagram) ln.push('<a class="btn" href="' + esc(C.instagram) + '" target="_blank" rel="noopener">📸 Instagram</a>');
+    if (C.email) ln.push('<a class="btn" href="mailto:' + esc(C.email) + '">✉️ ' + esc(C.email) + '</a>');
+    $('help').innerHTML = (C.note ? '<p class="note">' + esc(C.note) + '</p>' : '') + '<div class="row">' + (ln.join('') || '<span class="note">Message RC Drift Lab on Instagram @rc.drift.lab.</span>') + '</div>';
+  }
+  // ---- track owners: their track(s): numbers, board (flag a lap), layouts (editor, history, withdraw) ----
+  const TNAME = { diamondback: 'Diamondback RC', tandem: 'Tandem RC', prodigy: 'Prodigy RC', prodigy2: 'Prodigy RC', prodigy3: 'Prodigy RC' };
+  const fmtMs = ms => ms ? (ms / 1000).toFixed(1) + ' s' : '';
+  async function trackView() { const box = $('trackCards'); const r = await rpc('partner_track', { p_key: key }); const T = r.data || []; box.innerHTML = '';
+    for (const t of T) { const c = document.createElement('div'); c.className = 'card'; const nm = TNAME[t.track] || t.track;
+      const pend = (t.layouts || []).find(l => l.status === 'pending'), live = (t.layouts || []).find(l => l.status === 'live');
+      const st = { pending: '<span class="pill p-warn">Waiting for a test drive</span>', live: '<span class="pill p-ok">Live now</span>', retired: '<span class="pill">Old layout (kept)</span>', rejected: '<span class="pill p-bad">Not accepted</span>', withdrawn: '<span class="pill">Withdrawn</span>' };
+      c.innerHTML = '<h2>' + esc(nm) + '</h2>'
+        + '<div class="grid"><div class="stat"><b>' + esc(t.laps_30d) + '</b><span>laps driven here, last 30 days</span></div><div class="stat"><b>' + esc(t.drivers_30d) + '</b><span>drivers here, last 30 days</span></div><div class="stat"><b>' + esc(t.laps_all) + '</b><span>laps on the current board</span></div></div>'
+        + '<h2 style="margin-top:16px">Layout</h2><p class="note">' + (live ? 'Live: layout ' + esc(live.ver) + (live.name ? ' "' + esc(live.name) + '"' : '') + '. ' : 'Live: the layout we built. ') + 'One layout change a month. You draw it in your real room, test-drive it yourself, then send it. We test-drive every layout before it goes live, and a new layout starts a fresh board (old boards are kept).</p>'
+        + '<div class="row"><a class="btn go" href="' + esc(location.pathname.replace(/[^/]*$/, '') + '?own=' + encodeURIComponent(t.track) + '#pk=' + key) + '" target="_blank" rel="noopener">🛠 Open the layout editor</a>' + (pend ? '<button data-wd="' + esc(pend.id) + '">Withdraw the waiting layout</button>' : '') + '</div>'
+        + ((t.layouts || []).length ? '<table style="margin-top:10px">' + t.layouts.map(l => '<tr><td>' + esc(new Date(l.at).toLocaleDateString()) + ' ' + esc(l.name || '') + (l.reason ? '<div class="note">' + esc(l.reason) + '</div>' : '') + '</td><td>' + (st[l.status] || esc(l.status)) + '</td></tr>').join('') + '</table>' : '')
+        + '<h2 style="margin-top:16px">Board</h2>' + ((t.top || []).length ? '<table>' + t.top.slice(0, 15).map((x, i) => '<tr><td>#' + (i + 1) + ' ' + esc(x.driver) + ' <span class="note">' + esc(fmtMs(x.ms)) + '</span></td><td>' + esc(Number(x.pts).toLocaleString()) + ' <button class="fl" data-d="' + esc(x.driver) + '" style="padding:3px 8px;font-size:12px;margin-left:6px">Flag</button></td></tr>').join('') + '</table>' : '<p class="note">No laps on this board yet.</p>')
+        + '<p class="note">See a lap that looks wrong? Flag it with a reason. A moderator checks it; owners can\'t remove laps themselves.</p>'
+        + '<div class="fbox" style="display:none"><label>Why does this lap look wrong?</label><input class="fr" maxlength="300" placeholder="e.g. impossible score, cut the track"><div class="row" style="margin-top:8px"><button class="go fs">Send flag</button><button class="fc">Cancel</button></div></div><div class="msg"></div>'
+        + ((t.flags || []).length ? '<table style="margin-top:8px">' + t.flags.map(f => '<tr><td>' + esc(f.driver) + ': ' + esc(f.reason) + '</td><td>' + esc(f.status === 'open' ? 'being checked' : f.status === 'hidden' ? 'taken off the board' : 'kept') + '</td></tr>').join('') + '</table>' : '');
+      box.appendChild(c); let who = '';
+      const m = c.querySelector('.msg'), fb = c.querySelector('.fbox'), say = (ok, x) => { m.className = 'msg on ' + (ok ? 'ok' : 'bad'); m.textContent = x; };
+      c.querySelectorAll('.fl').forEach(b => b.onclick = () => { who = b.dataset.d; fb.style.display = 'block'; fb.querySelector('label').textContent = 'Why does ' + who + '\'s lap look wrong?'; fb.querySelector('.fr').focus(); });
+      c.querySelector('.fc').onclick = () => { fb.style.display = 'none'; };
+      c.querySelector('.fs').onclick = async () => { const why = fb.querySelector('.fr').value.trim(); if (why.length < 2) return say(false, 'Say what looks wrong.'); const q = await rpc('partner_flag_lap', { p_key: key, p_track: t.board, p_driver: who, p_reason: why }); if (q.data === 'ok') { fb.style.display = 'none'; say(true, 'Flag sent. Thanks.'); setTimeout(trackView, 800); } else say(false, q.data || q.err); };
+      const wd = c.querySelector('[data-wd]'); if (wd) wd.onclick = async () => { const q = await rpc('partner_layout_withdraw', { p_key: key, p_id: +wd.dataset.wd }); if (q.data === 'ok') trackView(); else say(false, q.data || q.err); }; } }
+  $('monGo').onclick = () => load($('mon').value);
+  $('uGo').onclick = async () => { const n = parseInt($('uN').value, 10); if (!(n >= 0)) { show('uMsg', false, 'Enter a number of units.'); return; } $('uGo').disabled = true;
+    const r = await rpc('partner_units', { p_key: key, p_month: $('uMon').value + '-01', p_units: n }); $('uGo').disabled = false;
+    if (r.data === 'ok') { show('uMsg', true, 'Saved. Thanks.'); load($('mon').value); } else show('uMsg', false, r.data || r.err); };
+
+  // art: resized here to the exact game sizes, kept under 200 KB (the server checks the pixel size and file size again)
+  function fit(file, cv, cover) { return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const g = cv.getContext('2d'), W = cv.width, H = cv.height; g.clearRect(0, 0, W, H);
+      const k = cover ? Math.max(W / im.width, H / im.height) : Math.min(W / im.width, H / im.height), w = im.width * k, h = im.height * k; g.imageSmoothingQuality = 'high'; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); res(); }; im.onerror = () => rej(new Error('That file isn\'t an image we can read.')); im.src = fr.result; }; fr.onerror = () => rej(fr.error); fr.readAsDataURL(file); }); }
+  // watermark stays PNG first (crisp edges + transparency); everything else WebP, stepping quality down until it fits
+  function encode(cv, k) { if (k === 'watermark') { const p = cv.toDataURL('image/png'); if (p.length < 270000) return p; }
+    for (const q of [0.92, 0.85, 0.75, 0.6, 0.45]) { const d = cv.toDataURL('image/webp', q); if (d.startsWith('data:image/webp') && d.length < 270000) return d; }
+    const p = cv.toDataURL('image/png'); return p.length < 270000 ? p : null; }
+  $('send').onclick = async () => { if (!ME) return; const S = ME.sponsor, p = {}, v = id => $(id).value.trim();
+    if (v('fName') && v('fName') !== S.name) p.name = v('fName');
+    if (v('fUrl') !== (S.url || '')) { if (!/^https:\/\/[^\s"<>]{3,250}$/.test(v('fUrl'))) { show('sMsg', false, 'Website must start with https://'); return; } p.url = v('fUrl'); }
+    if (v('fCode') !== (S.code || '')) { if (v('fCode') && !/^[A-Za-z0-9_-]{2,24}$/.test(v('fCode'))) { show('sMsg', false, 'Promo code: letters, numbers, - or _ only.'); return; } p.code = v('fCode'); }
+    const b = { en: v('fEn'), ja: v('fJa'), es: v('fEs'), pt: v('fPt') }, ob = S.blurb || {}; if (Object.keys(b).some(k => (b[k] || '') !== (ob[k] || ''))) p.blurb = b;
+    const cols = [$('fBg').value, $('fFg').value]; if (cols.join() !== (S.colors || []).join()) p.colors = cols;
+    const A = {}; for (const k in art) if (art[k]) A[k] = art[k]; if (Object.keys(A).length) p.art = A;
+    if (!Object.keys(p).length) { show('sMsg', false, 'Nothing changed yet.'); return; }
+    $('send').disabled = true; const r = await rpc('partner_submit', { p_key: key, p }); $('send').disabled = false;
+    if (r.data === 'ok') { show('sMsg', true, 'Sent. You\'ll see it in the game once it\'s approved.'); art = {}; document.querySelectorAll('.kind').forEach(b => b._reset && b._reset()); load($('mon').value); }
+    else show('sMsg', false, r.data || r.err); };
+  load();
+})();
+</script>
+</body>
+</html>
