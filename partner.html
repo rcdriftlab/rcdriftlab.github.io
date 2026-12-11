@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>RC Drift Lab · Partner page</title>
+<title>RC Drift Lab · Owner login</title>
 <link rel="icon" href="favicon.png">
 <!-- lane sponsors (Dec 3 2026): a partner's private page. The link they get (partner.html#k=…) IS their login; only its hash is stored.
      No trackers, no outside scripts except the same Supabase client the game already loads. Nothing here goes live in the game until
@@ -33,8 +33,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 4px;bord
 </head>
 <body>
 <main>
-  <h2>RC Drift Lab · partner page</h2>
-  <div id="gate" class="card" style="display:none"><b>This link doesn't work.</b><p class="note">Ask RC Drift Lab for a new partner link. Links are private: whoever has the link can send updates for your brand.</p></div>
+  <h2>RC Drift Lab · owner login</h2>
+  <div id="gate" class="card" style="display:none"><b id="gateT">Sign in to RC Drift Lab first.</b><p class="note" id="gateN">This page opens for track owners and brands, signed in with their own driver account. Sign in to the game in this browser (Online tab), then come back here.</p><div class="row"><a class="btn go" id="gateGo" href="./">Open the game to sign in</a><button id="gateRe">I signed in, check again</button></div></div>
   <div id="app" style="display:none">
     <h1 id="nm"></h1><p class="sub" id="st"></p>
     <div class="card"><h2>Your status</h2><div id="status"></div></div>
@@ -66,8 +66,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 4px;bord
     <div class="card" id="buildCard"><h2>Your shop or track in the game</h2>
       <p class="note">Real tracks and shops aren't a self-serve upload. We build them from an in-person visit, or from a full photo set (every wall, the floor, the layout, signs and lighting; we send you a shot list). Message us below to start.</p></div>
     <div class="card"><h2>Help</h2><div id="help"></div>
-      <p class="note">This page is your partner account. The link is your login, so keep it private and bookmark it. Lost it, or think someone else has it? Message us and we'll make you a new one (the old one stops working).</p>
-      <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="remember" style="width:auto"> Remember me on this device</label></div>
+      <p class="note">This page only opens for your own driver account (<b id="whoAmI"></b>). Anyone else who opens it, signed in or not, sees nothing. Someone else on your team needs access? Message us.</p>
+      <div class="row" id="pickRow" style="display:none"></div><button id="signOut">Sign out on this device</button></div>
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
@@ -77,12 +77,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 4px;bord
   // GitHub Pages doesn't allow commercial transactions: no pay links or dollar amounts while this page is on *.github.io (packages.md 7c: move to a business-OK host + own domain before taking money)
   const PAY_OK = !/(^|\.)github\.io$/i.test(location.hostname);
   const $ = s => document.getElementById(s), esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  // the key comes in the #fragment (never sent to any server in a request line), then moves to sessionStorage and off the address bar
-  let key = ''; { const m = /[#&]k=([A-Za-z0-9]{32,64})/.exec(location.hash); if (m) { key = m[1]; try { sessionStorage.setItem('rcdl_pk', key); } catch (e) { } history.replaceState(null, '', location.pathname); } else { try { key = sessionStorage.getItem('rcdl_pk') || localStorage.getItem('rcdl_pk') || ''; } catch (e) { } } }
-  // "remember me": keeps the key on this device only (localStorage). Off = gone when the tab closes.
-  try { $('remember').checked = !!localStorage.getItem('rcdl_pk'); } catch (e) { }
-  $('remember').onchange = () => { try { if ($('remember').checked && key) localStorage.setItem('rcdl_pk', key); else localStorage.removeItem('rcdl_pk'); } catch (e) { } };
-  let sb = null; try { sb = supabase.createClient(URL_, KEY_, { auth: { persistSession: false, autoRefreshToken: false } }); } catch (e) { }
+  // Dec 11 (Shaun): no private links any more. The page opens only for the signed-in game account that owns a partner (server checks auth.uid()).
+  // Same site as the game, so the game's sign-in session is shared. `key` = which partner (id) when one account owns several; old #k= links are just dropped.
+  let key = ''; try { const m = /[?&]p=([a-z0-9_]{2,24})/.exec(location.search); key = m ? m[1] : (localStorage.getItem('rcdl_pick') || ''); if (/[#&]k=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); sessionStorage.removeItem('rcdl_pk'); localStorage.removeItem('rcdl_pk'); } catch (e) { }
+  let sb = null; try { sb = supabase.createClient(URL_, KEY_, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } }); } catch (e) { }
   const rpc = async (fn, a) => { if (!sb) return { err: 'offline' }; try { const { data, error } = await sb.rpc(fn, a); return error ? { err: error.message || String(error) } : { data }; } catch (e) { return { err: 'network' }; } };
   const today = new Date(), ym = d => d.toISOString().slice(0, 7), money = n => '$' + (Math.round(n * 100) / 100).toFixed(2);
   let ME = null, art = {};
@@ -122,9 +120,17 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 4px;bord
   const show = (id, ok, t) => { const m = $(id); m.className = 'msg on ' + (ok ? 'ok' : 'bad'); m.textContent = t; };
 
   async function load(month) {
-    if (!key) { $('gate').style.display = 'block'; return; }
+    const gate = (t, n) => { if (t) $('gateT').textContent = t; if (n) $('gateN').textContent = n; $('gate').style.display = 'block'; $('app').style.display = 'none'; };
+    let ses = null; try { ses = sb && (await sb.auth.getSession()).data.session; } catch (e) { }
+    if (!ses) return gate('Sign in to RC Drift Lab first.', 'This page opens for track owners and brands, signed in with their own driver account. Sign in to the game in this browser (Online tab), then come back here.');
+    const L = await rpc('partner_list'); const mine = (L.data || []);
+    if (!mine.length) return gate('Nothing here for this account.', 'You\'re signed in, but this driver account doesn\'t own a track or brand page. Own a track or brand in RC Drift Lab and signed in with a different account? Sign in with that one. Otherwise message us.');
+    if (!mine.some(m => m.id === key)) key = mine[0].id;
+    $('pickRow').style.display = mine.length > 1 ? 'flex' : 'none'; $('pickRow').innerHTML = mine.length > 1 ? mine.map(m => '<button data-p="' + esc(m.id) + '"' + (m.id === key ? ' class="go"' : '') + '>' + esc(m.name) + '</button>').join('') : '';
+    $('pickRow').querySelectorAll('[data-p]').forEach(b => b.onclick = () => { key = b.dataset.p; try { localStorage.setItem('rcdl_pick', key); } catch (e) { } location.reload(); });
     const r = await rpc('partner_me', { p_key: key, p_month: (month || ym(today)) + '-01' });
-    if (r.err || !r.data) { $('gate').style.display = 'block'; $('app').style.display = 'none'; return; }
+    if (r.err || !r.data) return gate('Couldn\'t load your page.', 'Try again in a minute. Still stuck? Message us. (' + (r.err || 'no data') + ')');
+    try { const { data: pr } = await sb.from('profiles').select('driver_name').eq('id', ses.user.id).maybeSingle(); $('whoAmI').textContent = (pr && pr.driver_name) || 'your account'; } catch (e) { $('whoAmI').textContent = 'your account'; }
     ME = r.data; const S = ME.sponsor; $('gate').style.display = 'none'; $('app').style.display = 'block';
     $('nm').textContent = S.name; $('st').textContent = ({ title: 'Title partner', aisle: 'Aisle partner', shelf: 'Shelf partner', referral: 'Referral partner', livery: 'Brand livery partner', track: 'Track owner' }[S.tier] || 'Partner') + ' · partner since ' + S.signed;
     // status
@@ -184,7 +190,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 4px;bord
       c.innerHTML = '<h2>' + esc(nm) + '</h2>'
         + '<div class="grid"><div class="stat"><b>' + esc(t.laps_30d) + '</b><span>laps driven here, last 30 days</span></div><div class="stat"><b>' + esc(t.drivers_30d) + '</b><span>drivers here, last 30 days</span></div><div class="stat"><b>' + esc(t.laps_all) + '</b><span>laps on the current board</span></div></div>'
         + '<h2 style="margin-top:16px">Layout</h2><p class="note">' + (live ? 'Live: layout ' + esc(live.ver) + (live.name ? ' "' + esc(live.name) + '"' : '') + '. ' : 'Live: the layout we built. ') + 'One layout change a month. You draw it in your real room, test-drive it yourself, then send it. We test-drive every layout before it goes live, and a new layout starts a fresh board (old boards are kept).</p>'
-        + '<div class="row"><a class="btn go" href="' + esc(location.pathname.replace(/[^/]*$/, '') + '?own=' + encodeURIComponent(t.track) + '#pk=' + key) + '" target="_blank" rel="noopener">🛠 Open the layout editor</a>' + (pend ? '<button data-wd="' + esc(pend.id) + '">Withdraw the waiting layout</button>' : '') + '</div>'
+        + '<div class="row"><a class="btn go" href="' + esc(location.pathname.replace(/[^/]*$/, '') + '?own=' + encodeURIComponent(t.track) + '#pk=' + encodeURIComponent(key)) + '" target="_blank" rel="noopener">🛠 Open the layout editor</a>' + (pend ? '<button data-wd="' + esc(pend.id) + '">Withdraw the waiting layout</button>' : '') + '</div>'
         + ((t.layouts || []).length ? '<table style="margin-top:10px">' + t.layouts.map(l => '<tr><td>' + esc(new Date(l.at).toLocaleDateString()) + ' ' + esc(l.name || '') + (l.reason ? '<div class="note">' + esc(l.reason) + '</div>' : '') + '</td><td>' + (st[l.status] || esc(l.status)) + '</td></tr>').join('') + '</table>' : '')
         + '<h2 style="margin-top:16px">Board</h2>' + ((t.top || []).length ? '<table>' + t.top.slice(0, 15).map((x, i) => '<tr><td>#' + (i + 1) + ' ' + esc(x.driver) + ' <span class="note">' + esc(fmtMs(x.ms)) + '</span></td><td>' + esc(Number(x.pts).toLocaleString()) + ' <button class="fl" data-d="' + esc(x.driver) + '" style="padding:3px 8px;font-size:12px;margin-left:6px">Flag</button></td></tr>').join('') + '</table>' : '<p class="note">No laps on this board yet.</p>')
         + '<p class="note">See a lap that looks wrong? Flag it with a reason. A moderator checks it; owners can\'t remove laps themselves.</p>'
@@ -219,6 +225,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 4px;bord
     $('send').disabled = true; const r = await rpc('partner_submit', { p_key: key, p }); $('send').disabled = false;
     if (r.data === 'ok') { show('sMsg', true, 'Sent. You\'ll see it in the game once it\'s approved.'); art = {}; document.querySelectorAll('.kind').forEach(b => b._reset && b._reset()); load($('mon').value); }
     else show('sMsg', false, r.data || r.err); };
+  $('gateRe').onclick = () => load(); $('signOut').onclick = async () => { try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { } location.reload(); };
   load();
 })();
 </script>
