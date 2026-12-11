@@ -130,7 +130,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 4px;bord
     // status
     const pt = ME.paid_through, left = pt ? Math.round((new Date(pt + 'T00:00:00') - new Date(ym(today) + today.toISOString().slice(7, 10) + 'T00:00:00')) / 864e5) : null;
     let pill = '<span class="pill p-ok">Live in the game</span>', line = pt ? 'Paid through <b>' + esc(pt) + '</b>' + (left >= 0 ? ' (' + left + ' days)' : '') + '.' : '';
-    if (ME.paused) { pill = '<span class="pill p-warn">Paused</span>'; line += ' Paused by RC Drift Lab. Message us to turn it back on.'; }
+    if (ME.paused && S.kind === 'track') { pill = '<span class="pill p-warn">Private preview</span>'; line += ' Your room is in the game but hidden from players for now. Only you and RC Drift Lab can drive it: sign in to the game with your driver account, then Play › Secret rooms. Laps start counting on your board when we open it.'; }
+    else if (ME.paused) { pill = '<span class="pill p-warn">Paused</span>'; line += ' Paused by RC Drift Lab. Message us to turn it back on.'; }
     else if (!ME.active) { pill = '<span class="pill p-bad">Paused: payment due</span>'; line += ' Your spots went back to our own art 7 days after this date. Renew with RC Drift Lab to come back; if your spot is still free, it is yours again.'; }
     else if (left != null && left < 0) { pill = '<span class="pill p-warn">Grace period</span>'; line += ' You drop out of the game in ' + (7 + left) + ' days unless you renew.'; }
     else if (left != null && left <= 7) { pill = '<span class="pill p-warn">Renew soon</span>'; }
@@ -174,7 +175,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 4px;bord
     $('help').innerHTML = (C.note ? '<p class="note">' + esc(C.note) + '</p>' : '') + '<div class="row">' + (ln.join('') || '<span class="note">Message RC Drift Lab on Instagram @rc.drift.lab.</span>') + '</div>';
   }
   // ---- track owners: their track(s): numbers, board (flag a lap), layouts (editor, history, withdraw) ----
-  const TNAME = { diamondback: 'Diamondback RC', tandem: 'Tandem RC', prodigy: 'Prodigy RC', prodigy2: 'Prodigy RC', prodigy3: 'Prodigy RC' };
+  const TNAME = { diamondback: 'Diamondback RC', tandem: 'Tandem RC', prodigy: 'Prodigy RC', prodigy2: 'Prodigy RC', prodigy3: 'Prodigy RC', spunout: 'Spun Out Drift Club 408' };
   const fmtMs = ms => ms ? (ms / 1000).toFixed(1) + ' s' : '';
   async function trackView() { const box = $('trackCards'); const r = await rpc('partner_track', { p_key: key }); const T = r.data || []; box.innerHTML = '';
     for (const t of T) { const c = document.createElement('div'); c.className = 'card'; const nm = TNAME[t.track] || t.track;
