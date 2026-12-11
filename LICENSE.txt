@@ -16,5 +16,7 @@ Playing the game at rcdriftlab.github.io is free and always welcome.
 Third-party material keeps its own license:
 - three.js (MIT license), loaded from a CDN.
 - Floor/wall textures and skies from Poly Haven (CC0).
+- Chakra Petch font by Cadson Demak (SIL Open Font License 1.1).
+- Menu icons from Lucide (ISC license, Copyright (c) Lucide Contributors).
 
 Contact: Stranger Kreations, Las Vegas NV (strangerkreations on Instagram).
