@@ -92,9 +92,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 4px;bord
     billboard: { name: 'Premium billboard', fit: 'cover', use: 'The big premium billboard on every official track, Lab Shop end-cap', tip: '2:1. Your logo plus one short line. Nothing important near the edges.' },
     poster: { name: 'Storefront window', fit: 'cover', use: 'Your window poster on the Lab Shop storefront', tip: 'Tall 3:4, like a shop-window poster. A product photo with your logo works great.' },
     watermark: { name: 'Clip watermark', fit: 'contain', use: 'Small corner mark on clips players save', tip: 'Wide, transparent PNG, white or light logo. It sits small in a corner over gameplay.' } };
-  const NEED = S => { const k = ['logo']; if (S.p1 || S.p8 === 'rack') k.push('banner'); if (S.p1 === 'premium' || S.p8 === 'endcap') k.push('billboard'); if (S.p8 === 'storefront') k.push('poster'); if (S.p5) k.push('watermark'); return k; };
+  // jamie lane (Shaun Dec 16): rooms with a wall poster that shows the owner's own art (gfx.js jdPoster). Track owners of these rooms get "Room poster" up top.
+  const ROOM_POSTER = { jamie: 1 }, roomPoster = S => S && S.kind === 'track' && (S.track_ids || []).some(t => ROOM_POSTER[t]);
+  const NEED = S => { const k = ['logo']; if (roomPoster(S)) k.push('poster'); if (S.p1 || S.p8 === 'rack') k.push('banner'); if (S.p1 === 'premium' || S.p8 === 'endcap') k.push('billboard'); if (S.p8 === 'storefront') k.push('poster'); if (S.p5) k.push('watermark'); return k; };
   let kindsBuilt = false;
-  function buildKinds() { if (kindsBuilt || !ME) return; kindsBuilt = true; const K = ME.kinds || KINDS, need = NEED(ME.sponsor), cur = ME.sponsor.art || {};
+  function buildKinds() { if (kindsBuilt || !ME) return; kindsBuilt = true; if (roomPoster(ME.sponsor)) KINFO.poster = Object.assign({}, KINFO.poster, { name: 'Room poster', use: 'The framed poster on the wall of your room in the game (over the chairs, next to the TV)', tip: 'Tall 3:4. Your logo, your car, your crew. We check it, then it goes up on your wall.' }); const K = ME.kinds || KINDS, need = NEED(ME.sponsor), cur = ME.sponsor.art || {};
     for (const k of Object.keys(K)) { if (!KINFO[k]) continue; const [W, H] = K[k], I = KINFO[k], box = document.createElement('div'); box.className = 'kind'; box.dataset.fit = I.fit;
       const sc = Math.min(1, 300 / W, 220 / H);
       box.innerHTML = '<h3>' + esc(I.name) + ' <span class="note">' + W + ' × ' + H + '</span>' + (cur[k] ? '<span class="tag">in the game now</span>' : '') + '</h3><p class="use">Used for: ' + esc(I.use) + '</p><p class="note" style="margin:0 0 8px">' + esc(I.tip) + '</p>'
