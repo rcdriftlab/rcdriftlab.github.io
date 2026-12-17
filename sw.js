@@ -6,7 +6,7 @@
 //   textures: kept across releases in TCACHE, stamped with the release that fetched them. Same release = straight from the cache.
 //             New release = asked from the network first (a cheap 304 when unchanged), the cached copy only if offline.
 //   page: network first, per path (live / and /beta/ each keep their own offline copy)
-const CACHE = 'rcdl-v274';
+const CACHE = 'rcdl-v366';
 const VER = CACHE.slice(5);
 const CDN = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//;
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'manifest.webmanifest', 'icon-192.png']).catch(() => {}))); });
@@ -37,8 +37,10 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(r, { cache: 'no-store' }).then(res => { if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(key, cp)); } return res; }).catch(() => caches.match(key).then(h => h || caches.match('./'))));
     return;
   }
-  e.respondWith(caches.match(r).then(hit => {
-    const net = fetch(r).then(res => { if (res.ok || res.type === 'opaque') { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); } return res; });
-    return hit || net;
-  }));
+  // Dec 16 (Shaun's beta stuck on "Couldn't download the cars" until he cleared history): this used to be cache-FIRST for every other file
+  // under a cache name that never changed (rcdl-v274), so an old copy of a file whose name doesn't change (props/<dir>/*.glb, json, beta files)
+  // could be served forever. Now: the CDN's version-pinned engine files stay cache-first (their URL never changes content); our own files go to
+  // the network first and use the cached copy only when offline.
+  if (!same) { e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => { if (res.ok || res.type === 'opaque') { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); } return res; }))); return; }
+  e.respondWith(fetch(r, { cache: 'no-cache' }).then(res => { if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); } return res; }, () => caches.match(r).then(h => h || Response.error())));
 });
