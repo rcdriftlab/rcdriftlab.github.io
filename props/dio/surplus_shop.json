@@ -1,0 +1,19 @@
+{
+ "name": "surplus_shop",
+ "lods": [
+  90000,
+  29998,
+  7998
+ ],
+ "nodes": {},
+ "size_m": [
+  1.661,
+  0.7507499999999999,
+  2.09825
+ ],
+ "src_tris": 164050,
+ "display_name": "Army surplus shop (knockoff signage TBD)",
+ "scale_hint": "1/10 world (from 1:55 kit x5.5)",
+ "src": "aska",
+ "note": "front (door, sidewalk) faces +z. Fenced yard on the right side. No signs: movie name removed."
+}
