@@ -1,0 +1,23 @@
+{
+ "name": "f35",
+ "lods": [
+  44996,
+  14985,
+  3954
+ ],
+ "nodes": {
+  "gear": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "size_m": [
+  0.756618856618127,
+  0.2803241042952795,
+  0.98
+ ],
+ "src_tris": 111950,
+ "scale_hint": "1/16 RC EDF jet (0.98 m)",
+ "note": "canopy modelled open; gear node hides in flight"
+}
