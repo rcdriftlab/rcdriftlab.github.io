@@ -1,0 +1,19 @@
+{
+ "name": "gas_station",
+ "lods": [
+  60000,
+  15998,
+  3998
+ ],
+ "nodes": {},
+ "size_m": [
+  1.2800000000000002,
+  0.47313916032,
+  1.2803776
+ ],
+ "src_tris": 196076,
+ "display_name": "Gas station (knockoff sign TBD)",
+ "scale_hint": "1/10 world (from 1:64 kit x6.4)",
+ "src": "meydey3d",
+ "note": "front (pylon, open apron) faces +z; parking bays on the right + back. Pylon is blank."
+}

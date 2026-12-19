@@ -1,0 +1,18 @@
+{
+ "name": "axle",
+ "lods": [
+  20000,
+  6000,
+  1500
+ ],
+ "nodes": {},
+ "size_m": [
+  0.14500000000000002,
+  0.034,
+  0.040999092200000004
+ ],
+ "src_tris": 55852,
+ "scale_hint": "real 1/10 size (14.5 cm)",
+ "display_name": "Crawler axle",
+ "use": "garage shelf / bench prop"
+}

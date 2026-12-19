@@ -1,0 +1,23 @@
+{
+ "name": "f18",
+ "lods": [
+  44998,
+  14985,
+  3989
+ ],
+ "nodes": {
+  "gear": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "size_m": [
+  0.7899207811031272,
+  0.2844876908966711,
+  1.07
+ ],
+ "src_tris": 99808,
+ "scale_hint": "1/16 RC EDF jet (1.07 m)",
+ "note": "gear node = wheels/struts/doors; hide it in flight"
+}
