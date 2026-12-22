@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><script>(function(){try{
+var P='beta~',SP=Storage.prototype,g=SP.getItem,s=SP.setItem,r=SP.removeItem,L=window.localStorage;
+if(g.call(L,P+'on')===null){s.call(L,P+'on','1');
+try{var j=JSON.parse(g.call(L,'rcdrift_v1')||'null');if(j&&g.call(L,P+'rcdrift_v1')===null)s.call(L,P+'rcdrift_v1',JSON.stringify({opt:j.opt||{},pad:j.pad||{},ctune:j.ctune||{}}));}catch(e){}
+['rcdl_lang','rcdl_18','rcdl_age_lock'].forEach(function(k){var v=g.call(L,k);if(v!==null)s.call(L,P+k,v);});}
+SP.getItem=function(k){return g.call(this,P+k)};SP.setItem=function(k,v){return s.call(this,P+k,v)};SP.removeItem=function(k){return r.call(this,P+k)};
+SP.clear=function(){for(var i=this.length-1;i>=0;i--){var k=this.key(i);if(k.indexOf(P)===0)r.call(this,k)}};
+if(window.IDBFactory){var I=IDBFactory.prototype,o=I.open,d=I.deleteDatabase;I.open=function(n,v){return v===undefined?o.call(this,P+n):o.call(this,P+n,v)};I.deleteDatabase=function(n){return d.call(this,P+n)};}
+window.RCDL_BACKEND='beta';
+}catch(e){document.documentElement.innerHTML='<body style="font:16px system-ui;padding:40px">Beta could not keep its saved data apart from the real game in this browser, so it stopped here. Your real account is untouched. The normal game works as usual.</body>';window.stop();throw e;}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
@@ -73,7 +82,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 4px;bord
 <script src="/vendor/supabase-js@2.119.0/supabase.js"></script><script data-lib>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"><\/script>')</script>
 <script>
 (() => {
-  const URL_ = 'https://syobtlylpecfuvoqgmbb.supabase.co', KEY_ = 'sb_publishable_BqRtYvhwQFj9xqsXqVh1NA_INoyxub2';
+  const URL_ = 'https://wufsgjvjwhbgeievyiag.supabase.co', KEY_ = 'sb_publishable_h2PPHKmqvv5owl3eBtom1g_n3B7Ms3S';
   // GitHub Pages doesn't allow commercial transactions: no pay links or dollar amounts while this page is on *.github.io (packages.md 7c: move to a business-OK host + own domain before taking money)
   const PAY_OK = !/(^|\.)github\.io$/i.test(location.hostname);
   const $ = s => document.getElementById(s), esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
