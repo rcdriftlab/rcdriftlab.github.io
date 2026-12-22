@@ -5,6 +5,13 @@ var P='beta~',SP=Storage.prototype,g=SP.getItem,s=SP.setItem,r=SP.removeItem,L=w
 if(g.call(L,P+'on')===null){s.call(L,P+'on','1');
 try{var j=JSON.parse(g.call(L,'rcdrift_v1')||'null');if(j&&g.call(L,P+'rcdrift_v1')===null)s.call(L,P+'rcdrift_v1',JSON.stringify({opt:j.opt||{},pad:j.pad||{},ctune:j.ctune||{}}));}catch(e){}
 ['rcdl_lang','rcdl_18','rcdl_age_lock'].forEach(function(k){var v=g.call(L,k);if(v!==null)s.call(L,P+k,v);});}
+// Dec 22 (Shaun opened beta and thought the account was gone): the saved cars, setups and current car of this device come along too, once, and only into a beta garage that has no saved cars. Unlocks still don't.
+if(g.call(L,P+'cars')===null){s.call(L,P+'cars','1');
+try{var q=JSON.parse(g.call(L,'rcdrift_v1')||'null'),b=JSON.parse(g.call(L,P+'rcdrift_v1')||'null')||{},n=function(x){return x&&x.cars?Object.keys(x.cars).length:0};
+if(q&&q.slots&&Object.keys(q.slots).length&&!n(b.slots)){b.slots=Object.assign({},q.slots,b.slots||{});if(n(q.slots))b.slots.cars=q.slots.cars;if(!b.look){if(q.look)b.look=q.look;if(q.tune)b.tune=q.tune;}s.call(L,P+'rcdrift_v1',JSON.stringify(b));}}catch(e){}
+if(location.pathname.indexOf('/admin')!==0)addEventListener('load',function(){setTimeout(function(){try{var d=document.createElement('div');d.id='betanote';d.textContent='This is the beta. It has its own account and garage, so your real one is safe. Tap to close.';
+d.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);width:max-content;box-sizing:border-box;max-width:min(92vw,560px);z-index:99999;background:#ffc93c;color:#14161a;font:600 14px/1.35 system-ui,sans-serif;padding:10px 14px;border-radius:10px;text-align:center;cursor:pointer';
+d.onclick=function(){d.remove()};document.body.appendChild(d);setTimeout(function(){d.remove()},12000);}catch(e){}},1500)});}
 SP.getItem=function(k){return g.call(this,P+k)};SP.setItem=function(k,v){return s.call(this,P+k,v)};SP.removeItem=function(k){return r.call(this,P+k)};
 SP.clear=function(){for(var i=this.length-1;i>=0;i--){var k=this.key(i);if(k.indexOf(P)===0)r.call(this,k)}};
 if(window.IDBFactory){var I=IDBFactory.prototype,o=I.open,d=I.deleteDatabase;I.open=function(n,v){return v===undefined?o.call(this,P+n):o.call(this,P+n,v)};I.deleteDatabase=function(n){return d.call(this,P+n)};}
