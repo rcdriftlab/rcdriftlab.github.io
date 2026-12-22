@@ -10,7 +10,7 @@
 //   engine (CDN)    version is in the address, kept across releases.
 // Live ('/') and beta ('/beta/', its own copy of this file) are two workers; they share the content-named caches and never delete each other's.
 // If this file ever misbehaves: rollback.sh puts the old sw.js back, browsers re-check sw.js on every page load, and it cleans these caches up.
-const CACHE = 'rcdl-beta-v431';   // deploy.sh stamps the release here
+const CACHE = 'rcdl-beta-v432';   // deploy.sh stamps the release here
 const VER = CACHE.replace(/^rcdl-(beta-)?/, ''), BETA = /^rcdl-beta-/.test(CACHE);
 const PAGE = 'rcdl-page', CODE = 'rcdl-code', ACACHE = 'rcdl-assets', TCACHE = 'rcdl-tex', FCACHE = 'rcdl-files', LCACHE = 'rcdl-libs';
 const KEEP = [CACHE, PAGE, CODE, ACACHE, TCACHE, FCACHE, LCACHE];
