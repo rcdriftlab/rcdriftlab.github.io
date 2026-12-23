@@ -14,3 +14,8 @@ All from Poly Haven (polyhaven.com), CC0 1.0, no attribution required. Downloade
 - Models: tt_sofa_02 (sofa_02), tt_CoffeeTable_01, tt_television_02, tt_modern_wooden_cabinet, tt_steel_frame_shelves_02, tt_wooden_bookshelf_worn, tt_metal_tool_chest, tt_desk_lamp_arm_01, tt_hanging_industrial_lamp, tt_ceiling_fan, tt_wall_clock, tt_hanging_picture_frame_01 / _02, tt_potted_plant_04, tt_bar_chair_round_01, tt_cardboard_box_01, tt_plastic_crate_01, tt_spray_paint_bottles, tt_lubricant_spray, tt_gamepad.
 - Surfaces (_d diffuse / _n GL normal / _r roughness): tt_floor = laminate_floor_02, tt_wall = painted_plaster_wall, tt_plank = dark_wooden_planks, tt_walnut = american_walnut_veneer, tt_asph = clean_asphalt, tt_rug = dirty_carpet.
 - tt_sky.jpg: the suburban_garden HDRI, tone-mapped to a 4096 x 2048 JPEG (the view out of the window).
+
+## Triple Stack Vegas look (Dec 23)
+- tex/sky_vegas.jpg + sky_vegas_env.jpg: Poly Haven "kiara_5_noon" HDRI (CC0), horizon rebuilt (tools/overpass/lv_sky.py)
+- tex/lvdirt_*.jpg: Poly Haven "dry_ground_rocks" (CC0), re-graded
+- tex/lv_mtn_*.webp: rendered from Mapzen/AWS Terrain Tiles (public elevation data: USGS 3DEP/SRTM, public domain) by tools/overpass/lv_mountains.py
